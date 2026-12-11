@@ -1,0 +1,613 @@
+import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+
+export default function App() {
+  const [takeoff, setTakeoff] = useState(false);
+  const [reset, setReset] = useState(0);
+  const [phase, setPhase] = useState(0); // 0: Golden Dawn, 1: Vibrant Noon, 2: Neon Sunset, 3: Starry Aurora
+
+  useEffect(() => {
+    if (!takeoff) {
+      setPhase(0);
+      return;
+    }
+
+    const t1 = setTimeout(() => setPhase(1), 2200);
+    const t2 = setTimeout(() => setPhase(2), 4800);
+    const t3 = setTimeout(() => setPhase(3), 7200);
+
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(t3);
+    };
+  }, [takeoff, reset]);
+
+  const startTakeoff = () => {
+    setTakeoff(false);
+    setPhase(0);
+    setReset((v) => v + 1);
+
+    setTimeout(() => {
+      setTakeoff(true);
+    }, 100);
+  };
+
+  const skyThemes = [
+    // 0: Golden Dawn
+    {
+      name: "GOLDEN DAWN",
+      bg: "linear-gradient(180deg, #1a2a6c 0%, #b21f1f 45%, #fdbb2d 85%, #ffecd2 100%)",
+      celestialColor: "#fff3ae",
+      celestialGlow: "0 0 80px #ffda65, 0 0 140px #ff8c00",
+      celestialTop: "55%",
+      celestialRight: "18%",
+      starsOpacity: 0,
+      auroraOpacity: 0,
+    },
+    // 1: Vibrant Tropical Noon
+    {
+      name: "TROPICAL BLUE",
+      bg: "linear-gradient(180deg, #0052d4 0%, #4364f7 45%, #6fb1fc 80%, #a1ffce 100%)",
+      celestialColor: "#ffffff",
+      celestialGlow: "0 0 90px #fff700, 0 0 150px #00f2fe",
+      celestialTop: "12%",
+      celestialRight: "25%",
+      starsOpacity: 0,
+      auroraOpacity: 0,
+    },
+    // 2: Cyberpunk / Neon Sunset
+    {
+      name: "NEON SUNSET",
+      bg: "linear-gradient(180deg, #120024 0%, #6a0572 40%, #ff007f 75%, #ff9a00 100%)",
+      celestialColor: "#ff2a85",
+      celestialGlow: "0 0 80px #ff007f, 0 0 140px #ffae00",
+      celestialTop: "48%",
+      celestialRight: "12%",
+      starsOpacity: 0.4,
+      auroraOpacity: 0.2,
+    },
+    // 3: Cosmic Aurora Night
+    {
+      name: "COSMIC AURORA",
+      bg: "linear-gradient(180deg, #020111 0%, #090d29 45%, #1b1448 80%, #2d1b69 100%)",
+      celestialColor: "#e0f7fa",
+      celestialGlow: "0 0 60px #00f2fe, 0 0 120px #7f00ff",
+      celestialTop: "15%",
+      celestialRight: "15%",
+      starsOpacity: 1,
+      auroraOpacity: 0.85,
+    },
+  ];
+
+  const currentTheme = skyThemes[phase];
+
+  return (
+    <div
+      className="scene"
+      key={reset}
+      style={{ background: currentTheme.bg }}
+    >
+      {/* DYNAMIC AURORA BOREALIS */}
+      <div
+        className="aurora"
+        style={{ opacity: currentTheme.auroraOpacity }}
+      ></div>
+
+      {/* TWINKLING STARS */}
+      <div
+        className="starsLayer"
+        style={{ opacity: currentTheme.starsOpacity }}
+      >
+        {Array.from({ length: 35 }).map((_, idx) => (
+          <div
+            key={idx}
+            className="star"
+            style={{
+              top: `${(idx * 17) % 65}%`,
+              left: `${(idx * 29) % 98}%`,
+              animationDelay: `${(idx % 5) * 0.4}s`,
+              width: idx % 3 === 0 ? "4px" : "2px",
+              height: idx % 3 === 0 ? "4px" : "2px",
+            }}
+          />
+        ))}
+      </div>
+
+      {/* DYNAMIC SUN / MOON */}
+      <div
+        className="celestial"
+        style={{
+          background: currentTheme.celestialColor,
+          boxShadow: currentTheme.celestialGlow,
+          top: currentTheme.celestialTop,
+          right: currentTheme.celestialRight,
+        }}
+      ></div>
+
+      {/* COLORFUL PARALLAX MOUNTAINS */}
+      <div className={`mountains ${takeoff ? "moveMountains" : ""}`}>
+        <div className="mountain m1"></div>
+        <div className="mountain m2"></div>
+        <div className="mountain m3"></div>
+        <div className="mountain m4"></div>
+      </div>
+
+      {/* FLOATING GLOW CLOUDS */}
+      <div className="cloud cloud1">☁️</div>
+      <div className="cloud cloud2">☁️</div>
+      <div className="cloud cloud3">☁️</div>
+      <div className="cloud cloud4">☁️</div>
+
+      <div className="birds">🕊️ 🕊️ 🕊️</div>
+
+      {/* GLASSMORPHISM HEADER */}
+      <div className="titleCard">
+        <div className="badge">✨ {currentTheme.name}</div>
+        <h1>🚀 AERO ODYSSEY</h1>
+        <p>Chasing horizons across changing skies</p>
+      </div>
+
+      {/* AIRPLANE + RAINBOW JET STREAM */}
+      <motion.div
+        className="plane"
+        animate={
+          takeoff
+            ? {
+                x: ["0vw", "28vw", "62vw", "112vw"],
+                y: ["0px", "0px", "-140px", "-560px"],
+                rotate: [0, -2, -16, -22],
+                scale: [1, 1.05, 0.95, 0.72],
+              }
+            : { x: 0, y: 0, rotate: 0, scale: 1 }
+        }
+        transition={
+          takeoff
+            ? {
+                duration: 9.5,
+                times: [0, 0.28, 0.62, 1],
+                ease: "easeInOut",
+              }
+            : { duration: 0 }
+        }
+      >
+        <span className="planeEmoji">✈️</span>
+        {takeoff && (
+          <>
+            <div className="rainbowTrail"></div>
+            <div className="sparkleEngine">🔥</div>
+          </>
+        )}
+      </motion.div>
+
+      {/* NEON CYBER RUNWAY */}
+      <div className="runway">
+        <div className="runwayGlowEdge"></div>
+        <div className={`runwayLine ${takeoff ? "runwayFast" : ""}`}></div>
+
+        <div className="lightsRow">
+          {Array.from({ length: 18 }).map((_, i) => (
+            <div
+              className={`light ${takeoff ? "lightPulse" : ""}`}
+              key={i}
+              style={{ animationDelay: `${i * 0.08}s` }}
+            ></div>
+          ))}
+        </div>
+      </div>
+
+      {/* GLASS CONTROL DOCK */}
+      <div className="panel">
+        <button onClick={startTakeoff} className="launchBtn">
+          <span>{takeoff ? "🔄 FLY AGAIN" : "🛫 IGNITE ENGINES"}</span>
+        </button>
+        <div className="statusPill">
+          <span className={`dot ${takeoff ? "dotActive" : ""}`}></span>
+          {takeoff
+            ? `Cruising through ${currentTheme.name}...`
+            : "Cleared for Runway 09"}
+        </div>
+      </div>
+
+      <div className="footer">
+        INTERACTIVE SKY SIMULATOR • REACT + FRAMER MOTION
+      </div>
+
+      <style>{`
+        * {
+          box-sizing: border-box;
+        }
+
+        body {
+          margin: 0;
+          overflow: hidden;
+          font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        .scene {
+          width: 100vw;
+          height: 100vh;
+          position: relative;
+          overflow: hidden;
+          transition: background 2.2s ease-in-out;
+        }
+
+        /* AURORA EFFECT */
+        .aurora {
+          position: absolute;
+          top: -10%;
+          left: -10%;
+          width: 120%;
+          height: 55%;
+          background: radial-gradient(ellipse at 30% 40%, rgba(0, 255, 170, 0.45), transparent 60%),
+                      radial-gradient(ellipse at 70% 30%, rgba(162, 0, 255, 0.45), transparent 60%);
+          filter: blur(30px);
+          transition: opacity 2s ease;
+          animation: auroraWave 6s ease-in-out infinite alternate;
+          pointer-events: none;
+        }
+
+        @keyframes auroraWave {
+          0% { transform: translateX(-30px) scaleY(1); }
+          100% { transform: translateX(30px) scaleY(1.15); }
+        }
+
+        /* STARS */
+        .starsLayer {
+          position: absolute;
+          inset: 0;
+          transition: opacity 2s ease;
+          pointer-events: none;
+        }
+
+        .star {
+          position: absolute;
+          background: #ffffff;
+          border-radius: 50%;
+          box-shadow: 0 0 8px #fff;
+          animation: twinkle 1.5s infinite alternate;
+        }
+
+        @keyframes twinkle {
+          from { opacity: 0.2; transform: scale(0.8); }
+          to { opacity: 1; transform: scale(1.3); }
+        }
+
+        /* SUN / MOON */
+        .celestial {
+          position: absolute;
+          width: 95px;
+          height: 95px;
+          border-radius: 50%;
+          transition: all 2.2s ease-in-out;
+          z-index: 2;
+        }
+
+        /* COLORFUL MOUNTAINS */
+        .mountains {
+          position: absolute;
+          bottom: 22%;
+          left: 0;
+          width: 200%;
+          height: 28%;
+          display: flex;
+          align-items: flex-end;
+          z-index: 3;
+          pointer-events: none;
+        }
+
+        .moveMountains {
+          animation: mountainScroll 14s linear infinite;
+        }
+
+        @keyframes mountainScroll {
+          from { transform: translateX(0); }
+          to { transform: translateX(-50%); }
+        }
+
+        .mountain {
+          width: 0;
+          height: 0;
+          border-style: solid;
+          margin-right: -80px;
+          opacity: 0.85;
+        }
+
+        .m1 {
+          border-width: 0 160px 180px 160px;
+          border-color: transparent transparent #3b1e54 transparent;
+        }
+        .m2 {
+          border-width: 0 210px 230px 210px;
+          border-color: transparent transparent #6a1b9a transparent;
+        }
+        .m3 {
+          border-width: 0 180px 160px 180px;
+          border-color: transparent transparent #283593 transparent;
+        }
+        .m4 {
+          border-width: 0 240px 210px 240px;
+          border-color: transparent transparent #4a148c transparent;
+        }
+
+        /* GLASS HEADER */
+        .titleCard {
+          position: absolute;
+          top: 22px;
+          left: 50%;
+          transform: translateX(-50%);
+          background: rgba(255, 255, 255, 0.14);
+          backdrop-filter: blur(12px);
+          -webkit-backdrop-filter: blur(12px);
+          border: 1px solid rgba(255, 255, 255, 0.3);
+          padding: 14px 32px;
+          border-radius: 24px;
+          text-align: center;
+          color: white;
+          z-index: 15;
+          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+        }
+
+        .badge {
+          display: inline-block;
+          background: linear-gradient(90deg, #ff0080, #ff8c00);
+          padding: 4px 12px;
+          border-radius: 20px;
+          font-size: 11px;
+          font-weight: 800;
+          letter-spacing: 1.5px;
+          margin-bottom: 6px;
+          box-shadow: 0 2px 10px rgba(255, 0, 128, 0.5);
+        }
+
+        .titleCard h1 {
+          margin: 0;
+          font-size: clamp(20px, 3.5vw, 34px);
+          letter-spacing: 3px;
+          font-weight: 900;
+          text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+        }
+
+        .titleCard p {
+          margin: 4px 0 0;
+          font-size: 13px;
+          opacity: 0.9;
+        }
+
+        /* CLOUDS */
+        .cloud {
+          position: absolute;
+          font-size: 72px;
+          opacity: 0.85;
+          filter: drop-shadow(0 8px 16px rgba(255, 255, 255, 0.25));
+          animation: cloudMove 18s linear infinite;
+          z-index: 4;
+        }
+
+        .cloud1 { top: 26%; left: 8%; }
+        .cloud2 { top: 38%; left: 68%; animation-delay: -6s; }
+        .cloud3 { top: 18%; left: 45%; animation-delay: -11s; }
+        .cloud4 { top: 48%; left: 85%; animation-delay: -4s; }
+
+        @keyframes cloudMove {
+          from { transform: translateX(0); }
+          to { transform: translateX(-160px); }
+        }
+
+        .birds {
+          position: absolute;
+          top: 32%;
+          left: 36%;
+          font-size: 24px;
+          z-index: 5;
+          animation: birdMove 5s ease-in-out infinite alternate;
+        }
+
+        @keyframes birdMove {
+          from { transform: translate(0, 0); }
+          to { transform: translate(95px, -30px); }
+        }
+
+        /* AIRPLANE */
+        .plane {
+          position: absolute;
+          left: 7%;
+          bottom: 24%;
+          z-index: 12;
+          font-size: clamp(64px, 8.5vw, 105px);
+          transform-origin: center;
+          filter: drop-shadow(0 15px 18px rgba(0, 0, 0, 0.45));
+        }
+
+        .planeEmoji {
+          display: block;
+          position: relative;
+          z-index: 3;
+        }
+
+        .rainbowTrail {
+          position: absolute;
+          right: 72%;
+          top: 48%;
+          width: 220px;
+          height: 14px;
+          border-radius: 10px;
+          background: linear-gradient(
+            90deg,
+            transparent,
+            #00f2fe,
+            #ff0080,
+            #ffe600,
+            #ffffff
+          );
+          filter: blur(4px);
+          opacity: 0.95;
+          z-index: 1;
+        }
+
+        .sparkleEngine {
+          position: absolute;
+          right: 68%;
+          top: 42%;
+          font-size: 24px;
+          transform: rotate(-90deg);
+          animation: flameFlicker 0.15s infinite alternate;
+          z-index: 2;
+        }
+
+        @keyframes flameFlicker {
+          from { transform: rotate(-90deg) scale(0.9); }
+          to { transform: rotate(-90deg) scale(1.25); }
+        }
+
+        /* RUNWAY */
+        .runway {
+          position: absolute;
+          bottom: 0;
+          width: 100%;
+          height: 23%;
+          background: linear-gradient(180deg, #1e2235 0%, #0b0d17 100%);
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          z-index: 8;
+        }
+
+        .runwayGlowEdge {
+          position: absolute;
+          top: 0;
+          width: 100%;
+          height: 5px;
+          background: linear-gradient(90deg, #00f2fe, #ff0080, #ffe600, #00f2fe);
+          box-shadow: 0 0 15px #ff0080;
+        }
+
+        .runwayLine {
+          position: absolute;
+          top: 48%;
+          width: 200%;
+          border-top: 5px dashed rgba(255, 255, 255, 0.85);
+        }
+
+        .runwayFast {
+          animation: stripeMove 0.6s linear infinite;
+        }
+
+        @keyframes stripeMove {
+          from { transform: translateX(0); }
+          to { transform: translateX(-120px); }
+        }
+
+        .lightsRow {
+          display: flex;
+          justify-content: space-around;
+          align-items: center;
+          width: 100%;
+          z-index: 2;
+        }
+
+        .light {
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+          background: #00f2fe;
+          box-shadow: 0 0 12px #00f2fe, 0 0 24px #ff0080;
+        }
+
+        .lightPulse {
+          animation: runwayBlink 0.5s infinite alternate;
+        }
+
+        @keyframes runwayBlink {
+          from {
+            background: #00f2fe;
+            box-shadow: 0 0 10px #00f2fe;
+            transform: scale(0.9);
+          }
+          to {
+            background: #ff0080;
+            box-shadow: 0 0 20px #ff0080, 0 0 30px #ffe600;
+            transform: scale(1.3);
+          }
+        }
+
+        /* CONTROL PANEL */
+        .panel {
+          position: absolute;
+          z-index: 20;
+          bottom: 26%;
+          left: 50%;
+          transform: translateX(-50%);
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 10px;
+        }
+
+        .launchBtn {
+          background: linear-gradient(135deg, #ff0080, #ff8c00, #40e0d0);
+          background-size: 200% 200%;
+          animation: gradientShift 3s ease infinite;
+          border: 2px solid rgba(255, 255, 255, 0.6);
+          border-radius: 40px;
+          padding: 15px 34px;
+          color: white;
+          font-size: 16px;
+          font-weight: 800;
+          letter-spacing: 1px;
+          cursor: pointer;
+          box-shadow: 0 10px 30px rgba(255, 0, 128, 0.5);
+          transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        @keyframes gradientShift {
+          0% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+          100% { background-position: 0% 50%; }
+        }
+
+        .launchBtn:hover {
+          transform: scale(1.08) translateY(-2px);
+          box-shadow: 0 14px 35px rgba(255, 140, 0, 0.7);
+        }
+
+        .statusPill {
+          background: rgba(0, 0, 0, 0.55);
+          backdrop-filter: blur(8px);
+          padding: 6px 16px;
+          border-radius: 20px;
+          color: #fff;
+          font-size: 13px;
+          font-weight: 600;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          background: #ffbe0b;
+        }
+
+        .dotActive {
+          background: #00ff88;
+          box-shadow: 0 0 10px #00ff88;
+        }
+
+        .footer {
+          position: absolute;
+          bottom: 10px;
+          width: 100%;
+          text-align: center;
+          font-size: 10px;
+          letter-spacing: 3px;
+          color: rgba(255, 255, 255, 0.75);
+          z-index: 10;
+        }
+      `}</style>
+    </div>
+  );
+}
